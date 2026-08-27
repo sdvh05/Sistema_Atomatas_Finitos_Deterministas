@@ -16,7 +16,6 @@ struct KeyValuePair
     {
     }
 
-
     bool operator==(const KeyValuePair<TValue>& other) const
     {
         if (Key.length() != other.Key.length())

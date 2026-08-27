@@ -9,16 +9,18 @@ CONFIG += c++17
 HEADERS += \
     EstructurasDeDatos/Node.h \
     EstructurasDeDatos/LinkedList.h \
-    EstructurasDeDatos/Stack.h \
     EstructurasDeDatos/KeyValuePair.h \
+    EstructurasDeDatos/Stack.h \
     EstructurasDeDatos/HashTable.h \
-    Ui/mainwindow.h
+    Modelo/Automata.h \
+    Modelo/ResultadoValidacion.h \
+    Modelo/ValidadorDFA.h
 
 SOURCES += \
     main.cpp \
-    Ui/mainwindow.cpp
-
-
+    Modelo/Automata.cpp \
+    Modelo/ResultadoValidacion.cpp \
+    Modelo/ValidadorDFA.cpp
 
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin
