@@ -4,13 +4,16 @@
 #include "Automata.h"
 #include "ResultadoValidacion.h"
 
+
 class ValidadorDFA
 {
 public:
     static ResultadoValidacion Validar(const Automata& automata);
 
 private:
+
     static void ValidarAlfabetoYEstados(const Automata& automata, ResultadoValidacion& resultado);
+
 
     static void ValidarEstadoInicialYFinales(const Automata& automata, ResultadoValidacion& resultado);
 

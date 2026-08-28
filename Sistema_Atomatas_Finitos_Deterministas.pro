@@ -14,13 +14,23 @@ HEADERS += \
     EstructurasDeDatos/HashTable.h \
     Modelo/Automata.h \
     Modelo/ResultadoValidacion.h \
-    Modelo/ValidadorDFA.h
+    Modelo/ValidadorDFA.h \
+    Modelo/OperacionUnion.h \
+    Modelo/ResultadoEvaluacion.h \
+    Modelo/EvaluadorCadena.h \
+    Modelo/ResultadoEvaluacionTriple.h \
+    Modelo/EvaluadorTriple.h
 
 SOURCES += \
     main.cpp \
     Modelo/Automata.cpp \
     Modelo/ResultadoValidacion.cpp \
-    Modelo/ValidadorDFA.cpp
+    Modelo/ValidadorDFA.cpp \
+    Modelo/OperacionUnion.cpp \
+    Modelo/ResultadoEvaluacion.cpp \
+    Modelo/EvaluadorCadena.cpp \
+    Modelo/ResultadoEvaluacionTriple.cpp \
+    Modelo/EvaluadorTriple.cpp
 
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin

@@ -5,6 +5,10 @@
 #include "../EstructurasDeDatos/LinkedList.h"
 #include "../EstructurasDeDatos/HashTable.h"
 
+// Automata es un contenedor de datos "crudo": NO valida nada por su cuenta
+// (eso es responsabilidad de ValidadorDFA). Guarda exactamente lo que el
+// usuario ingresa -- incluyendo posibles duplicados o inconsistencias --
+// para que el validador pueda detectarlos y reportarlos.
 class Automata
 {
 public:
@@ -15,6 +19,9 @@ public:
     void EstablecerEstadoInicial(const QString& nombreEstado);
     void AgregarEstadoFinal(const QString& nombreEstado);
 
+    // Si la clave (estadoOrigen, simbolo) ya tenia un destino DISTINTO
+    // registrado, no lo sobrescribe: guarda la clave en conflictosTransicion
+    // para que ValidadorDFA lo reporte como no-determinismo.
     void AgregarTransicion(const QString& estadoOrigen, const QString& simbolo, const QString& estadoDestino);
 
     bool ExisteEstado(const QString& nombreEstado) const;
@@ -30,16 +37,18 @@ public:
     QString ObtenerEstadoInicial() const;
     const HashTable<QString>& ObtenerTransiciones() const;
 
+    // Clave interna usada por la HashTable de transiciones: "estado|simbolo".
+    // Se asume que los nombres de estado/simbolo no contienen el caracter '|'.
     static QString ClaveTransicion(const QString& estado, const QString& simbolo);
 
 private:
-    LinkedList<QString> estados; //Q
-    LinkedList<QString> alfabeto; //  E
-    QString estadoInicial; //qo
+    LinkedList<QString> estados;
+    LinkedList<QString> alfabeto;
+    QString estadoInicial;
     bool tieneEstadoInicial;
-    LinkedList<QString> estadosFinales; //F
+    LinkedList<QString> estadosFinales;
     HashTable<QString> transiciones;
-    LinkedList<QString> conflictosTransicion;
+    LinkedList<QString> conflictosTransicion; // claves con mas de un destino distinto
 };
 
 #endif // AUTOMATA_H

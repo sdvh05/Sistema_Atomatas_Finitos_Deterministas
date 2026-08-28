@@ -3,6 +3,9 @@
 
 #include "Node.h"
 
+// Pila (LIFO) generica implementada desde cero con nodos enlazados propios.
+// Se usa, por ejemplo, para reconstruir/imprimir la traza de estados
+// visitados al evaluar una cadena sobre el automata union.
 template <typename T>
 class Stack
 {
@@ -13,8 +16,8 @@ public:
     ~Stack();
 
     void Push(const T& value);
-    bool Pop(T& outValue);
-    bool Peek(T& outValue) const;
+    bool Pop(T& outValue);     // saca el tope; false si estaba vacia
+    bool Peek(T& outValue) const; // consulta el tope sin sacarlo
     void Clear();
 
     int Count() const;
@@ -28,8 +31,8 @@ private:
     void DeleteAll();
 };
 
-//IMPLEMENTACION:
-//----------------------------------------------------------------------------------------------------------
+// ---- Implementacion (header-only: los templates deben ser
+// visibles por completo en cada punto de uso) ----
 
 template <typename T>
 Stack<T>::Stack()
@@ -64,11 +67,14 @@ Stack<T>::~Stack()
 template <typename T>
 void Stack<T>::CopyFrom(const Stack<T>& other)
 {
+    // Copiamos preservando el orden: recolectamos primero en un arreglo
+    // temporal en el stack de llamadas (recursion) para no invertir el orden.
     if (other.count == 0)
     {
         return;
     }
 
+    // Reconstruye recursivamente en el mismo orden (tope->fondo).
     struct Helper
     {
         static void CopyRecursive(Node<T>* node, Stack<T>* target)
@@ -82,6 +88,8 @@ void Stack<T>::CopyFrom(const Stack<T>& other)
         }
     };
 
+    // other.top es el mas reciente; recorriendo hasta el fondo y empujando
+    // en reversa (desde el fondo) reproducimos el mismo orden logico.
     Helper::CopyRecursive(other.top, this);
 }
 
