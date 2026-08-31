@@ -19,7 +19,13 @@ HEADERS += \
     Modelo/ResultadoEvaluacion.h \
     Modelo/EvaluadorCadena.h \
     Modelo/ResultadoEvaluacionTriple.h \
-    Modelo/EvaluadorTriple.h
+    Modelo/EvaluadorTriple.h \
+    Ui/TablaTransicionesWidget.h \
+    Ui/PanelEntradaAutomata.h \
+    Ui/MainWindow.h \
+    Ui/AutomataGraphWidget.h \
+    Ui/PanelProbarCadena.h  \
+    Ui/PanelUnion.h
 
 SOURCES += \
     main.cpp \
@@ -30,7 +36,13 @@ SOURCES += \
     Modelo/ResultadoEvaluacion.cpp \
     Modelo/EvaluadorCadena.cpp \
     Modelo/ResultadoEvaluacionTriple.cpp \
-    Modelo/EvaluadorTriple.cpp
+    Modelo/EvaluadorTriple.cpp \
+    Ui/TablaTransicionesWidget.cpp \
+    Ui/PanelEntradaAutomata.cpp \
+    Ui/MainWindow.cpp \
+    Ui/AutomataGraphWidget.cpp \
+    Ui/PanelProbarCadena.cpp \
+    Ui/PanelUnion.cpp
 
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin

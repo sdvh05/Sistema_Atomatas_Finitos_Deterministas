@@ -5,7 +5,8 @@ QString OperacionUnion::NombreEstadoCompuesto(const QString& estadoA, const QStr
     return "(" + estadoA + "," + estadoB + ")";
 }
 
-
+// Recorre manualmente ambos alfabetos en las dos direcciones para reportar,
+// especificamente, que simbolos de uno no aparecen en el otro (y viceversa).
 bool OperacionUnion::AlfabetosCoinciden(const Automata& automata1, const Automata& automata2, ResultadoValidacion& resultado)
 {
     const LinkedList<QString>& alfabeto1 = automata1.ObtenerAlfabeto();
@@ -35,7 +36,9 @@ bool OperacionUnion::AlfabetosCoinciden(const Automata& automata1, const Automat
 
     if (alfabeto1.Count() != alfabeto2.Count() && coinciden)
     {
-
+        // Mismos simbolos presentes en ambos lados pero cantidades distintas
+        // solo puede pasar si alguno tiene duplicados -- ya lo detectaria
+        // ValidadorDFA antes, pero lo cubrimos aqui tambien por seguridad.
         resultado.AgregarError("Los alfabetos no tienen la misma cantidad de simbolos.");
         coinciden = false;
     }
@@ -56,13 +59,13 @@ Automata OperacionUnion::Unir(const Automata& automata1, const Automata& automat
     const LinkedList<QString>& estados1 = automata1.ObtenerEstados();
     const LinkedList<QString>& estados2 = automata2.ObtenerEstados();
 
-    // Alfabeto del automata union: el mismo
+    // Alfabeto del automata union: el mismo (ya verificamos que coinciden).
     for (int i = 0; i < alfabeto.Count(); i++)
     {
         resultadoAutomata.AgregarSimbolo(alfabeto.Get(i));
     }
 
-
+    // Mapeo de Estados Combos: producto cartesiano completo estados1 x estados2.
     for (int i = 0; i < estados1.Count(); i++)
     {
         QString estadoA = estados1.Get(i);
@@ -79,7 +82,9 @@ Automata OperacionUnion::Unir(const Automata& automata1, const Automata& automat
                 resultadoAutomata.AgregarEstadoFinal(compuesto);
             }
 
-            // Calculo de Transiciones Combinadas:
+            // Calculo de Transiciones Combinadas: para cada simbolo, se
+            // evalua simultaneamente hacia donde se mueve cada automata
+            // original (busqueda en sus estructuras de transiciones).
             for (int k = 0; k < alfabeto.Count(); k++)
             {
                 QString simbolo = alfabeto.Get(k);
@@ -96,6 +101,8 @@ Automata OperacionUnion::Unir(const Automata& automata1, const Automata& automat
                 }
                 else
                 {
+                    // No deberia pasar si ambos automatas ya fueron validados
+                    // (delta total) por ValidadorDFA antes de llegar aqui.
                     resultado.AgregarError("Transicion incompleta detectada al unir: (" + estadoA +
                                             "," + estadoB + ") con simbolo '" + simbolo +
                                             "'. Verifica que ambos automatas hayan sido validados primero.");

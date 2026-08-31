@@ -24,7 +24,7 @@ ResultadoEvaluacion EvaluadorCadena::Evaluar(const Automata& automata, const QSt
 
         if (!existeTransicion)
         {
-            // Solo pasaria si el automata no fue validado
+            // Solo pasaria si el automata no fue validado (delta incompleta).
             resultado.Aceptada = false;
             return resultado;
         }

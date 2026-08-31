@@ -4,7 +4,9 @@
 #include <QString>
 #include "../EstructurasDeDatos/LinkedList.h"
 
-
+// Resultado de evaluar una cadena sobre un unico automata: si fue aceptada,
+// y la secuencia de estados visitados en orden (desde el inicial hasta el
+// ultimo alcanzado), para poder imprimir la trazabilidad paso a paso.
 class ResultadoEvaluacion
 {
 public:
