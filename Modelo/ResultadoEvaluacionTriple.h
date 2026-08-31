@@ -4,9 +4,7 @@
 #include <QString>
 #include "../EstructurasDeDatos/LinkedList.h"
 
-// Reune el "veredicto de aceptacion triple" que pide la especificacion:
-// si la cadena fue aceptada por el Automata 1, por el Automata 2, y por
-// el Automata Union resultante -- mas la traza paso a paso sobre la union.
+
 class ResultadoEvaluacionTriple
 {
 public:
@@ -19,7 +17,7 @@ public:
     bool AceptadaAutomata2;
     bool AceptadaUnion;
 
-    LinkedList<QString> TrazaUnion; // secuencia de estados compuestos visitados en la union
+    LinkedList<QString> TrazaUnion; // secuencia de estados compuestos
 };
 
 #endif // RESULTADOEVALUACIONTRIPLE_H

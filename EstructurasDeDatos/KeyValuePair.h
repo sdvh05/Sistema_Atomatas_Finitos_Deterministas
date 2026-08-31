@@ -3,11 +3,7 @@
 
 #include <QString>
 
-// Nota de diseno: usamos QString solo como contenedor de texto (para poder
-// recibir directamente lo que viene de un QLineEdit/QTableWidget). No se usa
-// ninguno de sus metodos de busqueda/manipulacion (indexOf, contains, split,
-// etc.) en la logica del proyecto — toda busqueda/comparacion la hacemos
-// nosotros mismos caracter por caracter en HashTable::Hash().
+
 template <typename TValue>
 struct KeyValuePair
 {
@@ -21,9 +17,6 @@ struct KeyValuePair
     {
     }
 
-    // Igualdad definida SOLO por la clave: es lo que LinkedList<T>::Contains/
-    // IndexOf/Remove necesitan para que HashTable pueda ubicar una entrada
-    // dentro del "bucket" (lista enlazada) donde cayo por colision.
     bool operator==(const KeyValuePair<TValue>& other) const
     {
         if (Key.length() != other.Key.length())

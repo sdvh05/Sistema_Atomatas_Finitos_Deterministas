@@ -8,13 +8,7 @@
 #include "../Modelo/Automata.h"
 #include "../EstructurasDeDatos/LinkedList.h"
 
-// Panel para probar una cadena. Tiene 2 modos:
-//  - Simple: contra el ultimo automata valido de la pestaña "Validar Automata".
-//  - Triple: contra Automata 1, Automata 2 y su Union (una vez que la
-//    pestaña "Union" calculo una union valida) -- el "veredicto de
-//    aceptacion triple" que pide la especificacion.
-// El modo triple, al activarse, reemplaza al modo simple (MainWindow decide
-// cuando llamar a cada uno segun lo que el usuario haya hecho).
+
 class PanelProbarCadena : public QWidget
 {
     Q_OBJECT
@@ -42,9 +36,9 @@ private:
     QLineEdit* campoCadena;
     QPushButton* botonEvaluar;
 
-    QLabel* etiquetaVeredictoA1; // oculto en modo simple
-    QLabel* etiquetaVeredictoA2; // oculto en modo simple
-    QLabel* etiquetaVeredictoPrincipal; // "Veredicto" en modo simple, "Union (A1 OR A2)" en modo triple
+    QLabel* etiquetaVeredictoA1;
+    QLabel* etiquetaVeredictoA2;
+    QLabel* etiquetaVeredictoPrincipal;
     QLabel* etiquetaTraza;
 
     QString ConstruirTextoTraza(const LinkedList<QString>& traza) const;

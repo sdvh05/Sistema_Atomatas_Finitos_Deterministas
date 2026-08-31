@@ -64,9 +64,6 @@ bool TablaTransicionesWidget::EliminarUltimoSimbolo()
         return false;
     }
     tabla->removeColumn(tabla->columnCount() - 1);
-    // Qt no siempre recalcula el ancho de las columnas restantes al hacer
-    // removeColumn con modo Stretch -- forzamos el recalculo explicitamente,
-    // si no la columna eliminada deja un espacio vacio "fantasma".
     tabla->horizontalHeader()->resizeSections(QHeaderView::Stretch);
     emit EstructuraModificada();
     return true;

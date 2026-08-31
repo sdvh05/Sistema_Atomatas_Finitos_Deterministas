@@ -5,13 +5,7 @@
 #include "LinkedList.h"
 #include "KeyValuePair.h"
 
-// Tabla hash generica con manejo de colisiones por encadenamiento
-// (cada bucket es un LinkedList<KeyValuePair<TValue>> propio).
-// Reemplaza a QMap/QHash/std::unordered_map en todo el proyecto.
-//
-// Uso principal: representar la funcion de transicion delta de un DFA,
-// donde la clave es la combinacion "NombreEstado|Simbolo" y el valor es
-// el estado destino.
+
 template <typename TValue>
 class HashTable
 {
@@ -21,7 +15,7 @@ public:
     HashTable<TValue>& operator=(const HashTable<TValue>& other);
     ~HashTable();
 
-    void Set(const QString& key, const TValue& value);   // inserta o actualiza
+    void Set(const QString& key, const TValue& value);
     bool Get(const QString& key, TValue& outValue) const; // false si no existe
     bool ContainsKey(const QString& key) const;
     bool Remove(const QString& key);
@@ -30,30 +24,26 @@ public:
     int Count() const;
     bool IsEmpty() const;
 
-    // Recolecta todas las claves/entradas para poder iterar desde afuera
-    // (ej. recorrer todas las transiciones definidas al construir la union).
+
     LinkedList<QString> GetAllKeys() const;
     LinkedList<KeyValuePair<TValue>> GetAllEntries() const;
 
 private:
-    LinkedList<KeyValuePair<TValue>>* buckets; // arreglo nativo de listas propias
+    LinkedList<KeyValuePair<TValue>>* buckets;
     int bucketCount;
     int count;
 
-    int HashOf(const QString& key) const; // funcion hash propia, sin qHash()
+    int HashOf(const QString& key) const;
     void CopyFrom(const HashTable<TValue>& other);
     void DeleteAll();
 };
 
-// ---- Implementacion (header-only: los templates deben ser
-// visibles por completo en cada punto de uso) ----
 
 template <typename TValue>
 HashTable<TValue>::HashTable(int bucketCount)
     : bucketCount(bucketCount), count(0)
 {
-    // Arreglo nativo de C++ (no QVector/QList): cada casilla es una
-    // LinkedList propia que absorbe las colisiones por encadenamiento.
+
     buckets = new LinkedList<KeyValuePair<TValue>>[bucketCount];
 }
 
@@ -109,9 +99,7 @@ void HashTable<TValue>::DeleteAll()
     count = 0;
 }
 
-// Funcion hash propia: polinomica sobre los codigos de caracter de la clave.
-// h = (c0 * 31^0 + c1 * 31^1 + ... ) mod bucketCount
-// No se usa qHash() ni std::hash: se recorre caracter por caracter a mano.
+
 template <typename TValue>
 int HashTable<TValue>::HashOf(const QString& key) const
 {
@@ -133,12 +121,11 @@ void HashTable<TValue>::Set(const QString& key, const TValue& value)
     int index = HashOf(key);
     KeyValuePair<TValue> pair(key, value);
 
-    // Buscamos si la clave ya existe en el bucket para actualizarla
-    // en vez de duplicarla (busqueda manual, recorriendo el bucket).
+
     Node<KeyValuePair<TValue>>* current = buckets[index].GetFirstNode();
     while (current != nullptr)
     {
-        if (current->Value == pair) // compara solo por Key (ver KeyValuePair)
+        if (current->Value == pair) // compara por Key
         {
             current->Value.Value = value;
             return;

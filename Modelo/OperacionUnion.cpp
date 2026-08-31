@@ -5,8 +5,7 @@ QString OperacionUnion::NombreEstadoCompuesto(const QString& estadoA, const QStr
     return "(" + estadoA + "," + estadoB + ")";
 }
 
-// Recorre manualmente ambos alfabetos en las dos direcciones para reportar,
-// especificamente, que simbolos de uno no aparecen en el otro (y viceversa).
+
 bool OperacionUnion::AlfabetosCoinciden(const Automata& automata1, const Automata& automata2, ResultadoValidacion& resultado)
 {
     const LinkedList<QString>& alfabeto1 = automata1.ObtenerAlfabeto();
@@ -36,9 +35,6 @@ bool OperacionUnion::AlfabetosCoinciden(const Automata& automata1, const Automat
 
     if (alfabeto1.Count() != alfabeto2.Count() && coinciden)
     {
-        // Mismos simbolos presentes en ambos lados pero cantidades distintas
-        // solo puede pasar si alguno tiene duplicados -- ya lo detectaria
-        // ValidadorDFA antes, pero lo cubrimos aqui tambien por seguridad.
         resultado.AgregarError("Los alfabetos no tienen la misma cantidad de simbolos.");
         coinciden = false;
     }

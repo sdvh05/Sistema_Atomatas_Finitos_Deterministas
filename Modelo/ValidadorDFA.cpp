@@ -11,8 +11,7 @@ ResultadoValidacion ValidadorDFA::Validar(const Automata& automata)
     return resultado;
 }
 
-// Busca manualmente (O(n^2), recorrido con indices) el primer valor
-// repetido dentro de una lista. No usa std::sort ni std::unique.
+
 bool ValidadorDFA::ExisteDuplicado(const LinkedList<QString>& lista, QString& outValorDuplicado)
 {
     for (int i = 0; i < lista.Count(); i++)
@@ -29,8 +28,6 @@ bool ValidadorDFA::ExisteDuplicado(const LinkedList<QString>& lista, QString& ou
     return false;
 }
 
-// Simbolos reservados: epsilon, lambda, guion, cadena vacia o que
-// contenga unicamente/incluya espacios en blanco.
 bool ValidadorDFA::EsSimboloReservado(const QString& simbolo)
 {
     if (simbolo.length() == 0)
@@ -50,7 +47,6 @@ bool ValidadorDFA::EsSimboloReservado(const QString& simbolo)
         }
     }
 
-    // Revisa caracter por caracter si hay algun espacio en blanco.
     for (int i = 0; i < simbolo.length(); i++)
     {
         if (simbolo.at(i).isSpace())
@@ -120,8 +116,7 @@ void ValidadorDFA::ValidarEstadoInicialYFinales(const Automata& automata, Result
                                     "' no pertenece al conjunto de estados.");
         }
     }
-    // Nota: una lista de finales vacia es valida segun la especificacion,
-    // por eso aqui no se reporta error si 'finales' esta vacia.
+
 }
 
 void ValidadorDFA::ValidarTransicionTotalYDeterminista(const Automata& automata, ResultadoValidacion& resultado)
@@ -129,8 +124,7 @@ void ValidadorDFA::ValidarTransicionTotalYDeterminista(const Automata& automata,
     const LinkedList<QString>& estados = automata.ObtenerEstados();
     const LinkedList<QString>& alfabeto = automata.ObtenerAlfabeto();
 
-    // No-determinismo: pares (estado, simbolo) que recibieron mas de un
-    // destino distinto durante la carga (ver Automata::AgregarTransicion).
+
     const LinkedList<QString>& conflictos = automata.ObtenerClavesConConflicto();
     for (int i = 0; i < conflictos.Count(); i++)
     {
@@ -138,7 +132,6 @@ void ValidadorDFA::ValidarTransicionTotalYDeterminista(const Automata& automata,
                                 "' (estado|simbolo) apunta a mas de un estado destino.");
     }
 
-    // Completitud: cada (estado, simbolo) debe tener EXACTAMENTE una transicion.
     for (int i = 0; i < estados.Count(); i++)
     {
         QString estado = estados.Get(i);
@@ -155,7 +148,6 @@ void ValidadorDFA::ValidarTransicionTotalYDeterminista(const Automata& automata,
         }
     }
 
-    // Integridad de destino: todo destino registrado debe existir como estado.
     LinkedList<KeyValuePair<QString>> entradas = automata.ObtenerTransiciones().GetAllEntries();
     Node<KeyValuePair<QString>>* actual = entradas.GetFirstNode();
     while (actual != nullptr)

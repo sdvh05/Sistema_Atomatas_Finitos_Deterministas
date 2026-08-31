@@ -38,14 +38,12 @@ PanelEntradaAutomata::PanelEntradaAutomata(const QString& titulo, QWidget* paren
     connect(botonAgregarSimbolo, &QPushButton::clicked, this, &PanelEntradaAutomata::OnAgregarSimboloClicked);
     connect(botonQuitarSimbolo, &QPushButton::clicked, this, &PanelEntradaAutomata::OnQuitarSimboloClicked);
 
-    // --- La tabla dinamica en si: se lleva la mayor parte del espacio
-    // vertical relativo del panel -- es lo que mas necesita crecer cuando
-    // hay varios estados/simbolos.
+    // --- La tabla de transisiones
     tabla = new TablaTransicionesWidget(this);
     layoutPrincipal->addWidget(tabla, 4);
     connect(tabla, &TablaTransicionesWidget::EstructuraModificada, this, &PanelEntradaAutomata::OnEstructuraModificada);
 
-    // --- Estado inicial y estados finales, lado a lado ---
+    // --- Estado inicial y estados finales,
     QHBoxLayout* layoutInicialFinales = new QHBoxLayout();
 
     QVBoxLayout* layoutInicial = new QVBoxLayout();
@@ -162,11 +160,9 @@ void PanelEntradaAutomata::ActualizarComboInicial()
 
 void PanelEntradaAutomata::ActualizarCheckboxesFinales()
 {
-    // Recuerda cuales estaban marcados antes de reconstruir, para no perder
-    // la seleccion del usuario cuando solo se agrega/quita OTRO estado.
+
     LinkedList<QString> marcadosPrevios = ObtenerEstadosFinalesMarcados();
 
-    // Limpia los checkboxes anteriores
     QLayoutItem* item;
     while ((item = layoutFinales->takeAt(0)) != nullptr)
     {
@@ -240,8 +236,7 @@ void PanelEntradaAutomata::OnCrearAutomataClicked()
         nuevoAutomata.AgregarEstadoFinal(finales.Get(i));
     }
 
-    // Recorre la tabla completa (estados x alfabeto) cargando cada
-    // transicion que el usuario haya llenado.
+    // Recorre la tabla completa (estados x alfabeto)
     for (int fila = 0; fila < estados.Count(); fila++)
     {
         for (int columna = 0; columna < alfabeto.Count(); columna++)

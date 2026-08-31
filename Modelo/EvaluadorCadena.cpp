@@ -5,7 +5,7 @@ ResultadoEvaluacion EvaluadorCadena::Evaluar(const Automata& automata, const QSt
     ResultadoEvaluacion resultado;
 
     QString estadoActual = automata.ObtenerEstadoInicial();
-    resultado.Traza.Add(estadoActual); // el primer paso de la traza es siempre el estado inicial
+    resultado.Traza.Add(estadoActual);
 
     for (int i = 0; i < cadena.length(); i++)
     {
@@ -24,7 +24,6 @@ ResultadoEvaluacion EvaluadorCadena::Evaluar(const Automata& automata, const QSt
 
         if (!existeTransicion)
         {
-            // Solo pasaria si el automata no fue validado (delta incompleta).
             resultado.Aceptada = false;
             return resultado;
         }

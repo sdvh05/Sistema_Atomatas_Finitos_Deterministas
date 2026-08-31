@@ -35,9 +35,7 @@ void Automata::AgregarTransicion(const QString& estadoOrigen, const QString& sim
 
     if (yaExiste && destinoExistente != estadoDestino)
     {
-        // Conflicto: la misma (estado, simbolo) ya apuntaba a otro destino.
-        // No sobrescribimos -- dejamos el primero y marcamos el conflicto
-        // para que ValidadorDFA lo reporte como no-determinismo.
+
         if (!conflictosTransicion.Contains(clave))
         {
             conflictosTransicion.Add(clave);

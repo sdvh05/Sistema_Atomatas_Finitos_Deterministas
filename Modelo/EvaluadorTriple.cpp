@@ -10,9 +10,7 @@ ResultadoEvaluacionTriple EvaluadorTriple::Evaluar(const Automata& automata1, co
     ResultadoEvaluacion r2 = EvaluadorCadena::Evaluar(automata2, cadena);
     ResultadoEvaluacion rUnion = EvaluadorCadena::Evaluar(automataUnion, cadena);
 
-    // Si la cadena tiene un simbolo invalido, los 3 automatas comparten
-    // el mismo alfabeto (ya lo garantiza OperacionUnion), asi que basta
-    // con revisar cualquiera de los tres para reportarlo una sola vez.
+
     if (!rUnion.SimbolosValidos)
     {
         resultado.SimbolosValidos = false;

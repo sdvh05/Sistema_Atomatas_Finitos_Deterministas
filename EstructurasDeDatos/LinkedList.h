@@ -3,31 +3,28 @@
 
 #include "Node.h"
 
-// Lista simplemente enlazada, generica, implementada desde cero.
-// Reemplaza a QList/QVector/std::vector/std::list en todo el proyecto.
-// Requiere que T tenga operator== definido para poder usar Contains/IndexOf/Remove.
+
 template <typename T>
 class LinkedList
 {
 public:
     LinkedList();
-    LinkedList(const LinkedList<T>& other);            // copia profunda (Rule of Three)
+    LinkedList(const LinkedList<T>& other);
     LinkedList<T>& operator=(const LinkedList<T>& other);
     ~LinkedList();
 
-    void Add(const T& value);                          // inserta al final
-    bool Remove(const T& value);                        // primera coincidencia; true si elimino algo
+    void Add(const T& value);
+    bool Remove(const T& value);   //true si elimino algo
     bool RemoveAt(int index);
-    bool Contains(const T& value) const;                 // busqueda propia, sin std::find
-    int IndexOf(const T& value) const;                   // -1 si no existe
-    T& Get(int index) const;                              // acceso por indice (recorrido manual)
+    bool Contains(const T& value) const;
+    int IndexOf(const T& value) const;  // -1 si no existe
+    T& Get(int index) const;
     void Clear();
 
     int Count() const;
     bool IsEmpty() const;
 
-    // Acceso al primer nodo para permitir iteracion manual externa
-    // (ej. recorrer todos los estados de un Automata con un puntero).
+
     Node<T>* GetFirstNode() const;
 
 private:
@@ -39,8 +36,7 @@ private:
     void DeleteAll();
 };
 
-// ---- Implementacion (header-only: los templates deben ser
-// visibles por completo en cada punto de uso) ----
+
 
 template <typename T>
 LinkedList<T>::LinkedList()
@@ -228,9 +224,6 @@ T& LinkedList<T>::Get(int index) const
         i++;
     }
 
-    // Nota: en un entorno de produccion aqui se lanzaria una excepcion
-    // si current == nullptr (indice fuera de rango). Se asume uso valido
-    // por parte del resto del sistema (siempre se valida Count() antes).
     return current->Value;
 }
 

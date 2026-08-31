@@ -30,10 +30,7 @@ PanelProbarCadena::PanelProbarCadena(QWidget* parent)
     fuenteVeredicto.setBold(true);
     fuenteVeredicto.setPointSize(fuenteVeredicto.pointSize() + 2);
 
-    // Cada una de estas 3 etiquetas es MULTILINEA: en modo triple muestra
-    // "AUTOMATA N  VEREDICTO" en la primera linea y la traza completa
-    // ("q0 -> q1 -> ...") en la segunda, todo dentro del mismo QLabel
-    // (QLabel interpreta '\n' como salto de linea aunque no sea rich text).
+    //ACEPTADA O RECHAZADA
     etiquetaVeredictoA1 = new QLabel("", this);
     etiquetaVeredictoA1->setFont(fuenteVeredicto);
     etiquetaVeredictoA1->setWordWrap(true);
@@ -51,9 +48,7 @@ PanelProbarCadena::PanelProbarCadena(QWidget* parent)
     etiquetaVeredictoPrincipal->setWordWrap(true);
     layoutPrincipal->addWidget(etiquetaVeredictoPrincipal);
 
-    // Solo se usa en modo SIMPLE (un unico automata) -- en modo triple la
-    // traza de cada automata ya va embebida dentro de su propia etiqueta
-    // de veredicto (arriba), asi que esta se oculta.
+    //mostrar solo lo que existe
     etiquetaTraza = new QLabel("", this);
     etiquetaTraza->setWordWrap(true);
     layoutPrincipal->addWidget(etiquetaTraza);
@@ -64,9 +59,7 @@ PanelProbarCadena::PanelProbarCadena(QWidget* parent)
 
 void PanelProbarCadena::ActualizarAutomata(const Automata& automata)
 {
-    // Solo actualiza el modo simple si NO estamos ya en modo triple -- una
-    // vez que existe una union valida, esa es la vista mas completa y no
-    // queremos que un automata suelto la reemplace por accidente.
+
     if (modoTriple)
     {
         return;
@@ -93,7 +86,7 @@ void PanelProbarCadena::ConfigurarModoTriple(const Automata& automata1, const Au
     etiquetaEstadoAutomata->setText("Union lista. Escribe una cadena para ver el veredicto y la traza en Automata 1, Automata 2 y la Union.");
     etiquetaVeredictoA1->setVisible(true);
     etiquetaVeredictoA2->setVisible(true);
-    etiquetaTraza->setVisible(false); // la traza de cada uno ya va embebida arriba
+    etiquetaTraza->setVisible(false);
     etiquetaTraza->setText("");
 }
 
@@ -154,10 +147,7 @@ void PanelProbarCadena::OnEvaluarClicked()
         return;
     }
 
-    // --- Modo triple: se evalua la MISMA cadena por separado en cada
-    // automata (los 3 comparten alfabeto, ya lo garantiza OperacionUnion),
-    // y cada resultado trae su propia traza -- eso es lo que permite
-    // mostrar "AUTOMATA 1 ACEPTADA / a -> b -> a" como bloques independientes.
+
     ResultadoEvaluacion r1 = EvaluadorCadena::Evaluar(automata1Guardado, cadena);
     ResultadoEvaluacion r2 = EvaluadorCadena::Evaluar(automata2Guardado, cadena);
     ResultadoEvaluacion rUnion = EvaluadorCadena::Evaluar(automataUnionGuardado, cadena);

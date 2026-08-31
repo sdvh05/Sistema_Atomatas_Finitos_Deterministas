@@ -13,27 +13,18 @@ PanelUnion::PanelUnion(QWidget* parent)
 {
     QVBoxLayout* layoutPrincipal = new QVBoxLayout(this);
 
-    // --- Los dos automatas de entrada, APILADOS (no lado a lado) para que
-    // cada uno use el ancho completo -- lado a lado la tabla de transiciones
-    // de cada uno quedaba a la mitad del ancho y se saturaba rapido al
-    // agregar varios estados/simbolos. El splitter permite ademas
-    // arrastrar para darle mas alto al que se este llenando.
+
     QSplitter* splitterEntradas = new QSplitter(Qt::Vertical, this);
     panelA1 = new PanelEntradaAutomata("Automata 1", this);
     panelA2 = new PanelEntradaAutomata("Automata 2", this);
-    // Altura minima generosa para cada panel completo: con solo 2-3 estados
-    // la tabla interna quedaba aplastada y habia que hacer scroll para
-    // apenas verla. Este minimo asegura espacio real para la tabla incluso
-    // con pocos estados, y crece mas alla de esto si agregas mas.
+
     panelA1->setMinimumHeight(420);
     panelA2->setMinimumHeight(420);
     splitterEntradas->addWidget(panelA1);
     splitterEntradas->addWidget(panelA2);
     splitterEntradas->setChildrenCollapsible(false);
 
-    // Relanza el evento de "automata individual valido" de cualquiera de
-    // los dos paneles, para que Probar Cadena pueda trabajar en modo
-    // simple aunque todavia no se haya calculado ninguna union.
+
     connect(panelA1, &PanelEntradaAutomata::AutomataValidoCreado, this, [this]()
     {
         emit AutomataIndividualCreado(panelA1->ObtenerAutomataValido());
@@ -46,15 +37,15 @@ PanelUnion::PanelUnion(QWidget* parent)
     QScrollArea* areaDesplazable = new QScrollArea(this);
     areaDesplazable->setWidget(splitterEntradas);
     areaDesplazable->setWidgetResizable(true);
-    layoutPrincipal->addWidget(areaDesplazable, 9); // domina la pantalla: 90% del espacio relativo
+    layoutPrincipal->addWidget(areaDesplazable, 9);
 
-    // --- Boton para calcular la union: compacto, no reclama espacio extra ---
+    // --- Boton para calcular la union
     botonCalcularUnion = new QPushButton("Calcular Union", this);
     botonCalcularUnion->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
     layoutPrincipal->addWidget(botonCalcularUnion);
     connect(botonCalcularUnion, &QPushButton::clicked, this, &PanelUnion::OnCalcularUnionClicked);
 
-    // --- Resultado: errores, resumen, tabla, boton de diagrama ---
+    // --- Resultado:
     listaErrores = new QListWidget(this);
     listaErrores->setMaximumHeight(70);
     layoutPrincipal->addWidget(listaErrores);
@@ -66,12 +57,10 @@ PanelUnion::PanelUnion(QWidget* parent)
     tablaResultado = new QTableWidget(this);
     tablaResultado->setEditTriggers(QAbstractItemView::NoEditTriggers); // solo lectura: es un resultado
     tablaResultado->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
-    // Los nombres de estado compuesto (ej. "(p0,r0)") son mas largos que un
-    // nombre de estado normal -- que el encabezado de fila se ajuste a su
-    // contenido en vez de cortarlos.
+
     tablaResultado->verticalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
-    tablaResultado->setMinimumHeight(220); // espacio real para ver varias filas sin scroll
-    layoutPrincipal->addWidget(tablaResultado, 1); // el resto del espacio (10%): no necesita tanto
+    tablaResultado->setMinimumHeight(220);
+    layoutPrincipal->addWidget(tablaResultado, 1);
 
     botonVerDiagramaUnion = new QPushButton("Ver Diagrama de la Union", this);
     botonVerDiagramaUnion->setEnabled(false);
