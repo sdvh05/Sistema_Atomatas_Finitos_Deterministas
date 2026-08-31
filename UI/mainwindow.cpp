@@ -14,9 +14,8 @@ MainWindow::MainWindow(QWidget* parent)
     panelProbarCadena = new PanelProbarCadena(this);
     pestanas->addTab(panelProbarCadena, "Probar Cadena");
 
-
-    connect(panelUnion, &PanelUnion::AutomataIndividualCreado, panelProbarCadena, &PanelProbarCadena::ActualizarAutomata);
-
+    connect(panelUnion, &PanelUnion::Automata1Actualizado, panelProbarCadena, &PanelProbarCadena::ActualizarAutomata1);
+    connect(panelUnion, &PanelUnion::Automata2Actualizado, panelProbarCadena, &PanelProbarCadena::ActualizarAutomata2);
 
     connect(panelUnion, &PanelUnion::UnionValidaCreada, this, [this]()
     {

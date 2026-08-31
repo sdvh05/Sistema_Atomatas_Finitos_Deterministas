@@ -17,20 +17,21 @@ public:
     explicit PanelProbarCadena(QWidget* parent = nullptr);
 
 public slots:
-    void ActualizarAutomata(const Automata& automata);
+    void ActualizarAutomata1(const Automata& automata);
+    void ActualizarAutomata2(const Automata& automata);
     void ConfigurarModoTriple(const Automata& automata1, const Automata& automata2, const Automata& automataUnion);
 
 private slots:
     void OnEvaluarClicked();
 
 private:
-    bool modoTriple;
+    bool hayAutomata1;
+    bool hayAutomata2;
+    bool hayUnion;
 
-    Automata automataSimple;
-    Automata automata1Guardado;
-    Automata automata2Guardado;
-    Automata automataUnionGuardado;
-    bool hayAutomata;
+    Automata automata1;
+    Automata automata2;
+    Automata automataUnion;
 
     QLabel* etiquetaEstadoAutomata;
     QLineEdit* campoCadena;
@@ -39,10 +40,11 @@ private:
     QLabel* etiquetaVeredictoA1;
     QLabel* etiquetaVeredictoA2;
     QLabel* etiquetaVeredictoPrincipal;
-    QLabel* etiquetaTraza;
 
-    QString ConstruirTextoTraza(const LinkedList<QString>& traza) const;
+    QString ConstruirTextoTraza(const LinkedList<QString>& traza, const QString& cadena) const;
     void EstablecerVeredicto(QLabel* etiqueta, bool aceptada);
+    void MostrarResultadoEnEtiqueta(QLabel* etiqueta, const QString& prefijo, const Automata& automata, const QString& cadena);
+    void ActualizarVisibilidad();
 };
 
 #endif // PANELPROBARCADENA_H

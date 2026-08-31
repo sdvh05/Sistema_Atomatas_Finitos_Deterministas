@@ -26,7 +26,8 @@ public:
 signals:
     void UnionValidaCreada();
 
-    void AutomataIndividualCreado(const Automata& automata);
+    void Automata1Actualizado(const Automata& automata);
+    void Automata2Actualizado(const Automata& automata);
 
 private slots:
     void OnCalcularUnionClicked();

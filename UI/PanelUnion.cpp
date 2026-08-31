@@ -13,7 +13,6 @@ PanelUnion::PanelUnion(QWidget* parent)
 {
     QVBoxLayout* layoutPrincipal = new QVBoxLayout(this);
 
-
     QSplitter* splitterEntradas = new QSplitter(Qt::Vertical, this);
     panelA1 = new PanelEntradaAutomata("Automata 1", this);
     panelA2 = new PanelEntradaAutomata("Automata 2", this);
@@ -24,28 +23,25 @@ PanelUnion::PanelUnion(QWidget* parent)
     splitterEntradas->addWidget(panelA2);
     splitterEntradas->setChildrenCollapsible(false);
 
-
     connect(panelA1, &PanelEntradaAutomata::AutomataValidoCreado, this, [this]()
     {
-        emit AutomataIndividualCreado(panelA1->ObtenerAutomataValido());
+        emit Automata1Actualizado(panelA1->ObtenerAutomataValido());
     });
     connect(panelA2, &PanelEntradaAutomata::AutomataValidoCreado, this, [this]()
     {
-        emit AutomataIndividualCreado(panelA2->ObtenerAutomataValido());
+        emit Automata2Actualizado(panelA2->ObtenerAutomataValido());
     });
 
     QScrollArea* areaDesplazable = new QScrollArea(this);
     areaDesplazable->setWidget(splitterEntradas);
     areaDesplazable->setWidgetResizable(true);
-    layoutPrincipal->addWidget(areaDesplazable, 9);
+    layoutPrincipal->addWidget(areaDesplazable, 9); //90% del espacio relativo
 
-    // --- Boton para calcular la union
     botonCalcularUnion = new QPushButton("Calcular Union", this);
     botonCalcularUnion->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
     layoutPrincipal->addWidget(botonCalcularUnion);
     connect(botonCalcularUnion, &QPushButton::clicked, this, &PanelUnion::OnCalcularUnionClicked);
 
-    // --- Resultado:
     listaErrores = new QListWidget(this);
     listaErrores->setMaximumHeight(70);
     layoutPrincipal->addWidget(listaErrores);
@@ -55,7 +51,7 @@ PanelUnion::PanelUnion(QWidget* parent)
     layoutPrincipal->addWidget(etiquetaResumen);
 
     tablaResultado = new QTableWidget(this);
-    tablaResultado->setEditTriggers(QAbstractItemView::NoEditTriggers); // solo lectura: es un resultado
+    tablaResultado->setEditTriggers(QAbstractItemView::NoEditTriggers);
     tablaResultado->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
 
     tablaResultado->verticalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);

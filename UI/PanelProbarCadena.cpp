@@ -1,12 +1,11 @@
 #include "PanelProbarCadena.h"
 #include "../Modelo/EvaluadorCadena.h"
-#include "../Modelo/EvaluadorTriple.h"
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QFont>
 
 PanelProbarCadena::PanelProbarCadena(QWidget* parent)
-    : QWidget(parent), modoTriple(false), hayAutomata(false)
+    : QWidget(parent), hayAutomata1(false), hayAutomata2(false), hayUnion(false)
 {
     QVBoxLayout* layoutPrincipal = new QVBoxLayout(this);
 
@@ -30,7 +29,8 @@ PanelProbarCadena::PanelProbarCadena(QWidget* parent)
     fuenteVeredicto.setBold(true);
     fuenteVeredicto.setPointSize(fuenteVeredicto.pointSize() + 2);
 
-    //ACEPTADA O RECHAZADA
+    // Las 3 etiquetas son MULTILINEA: primera linea el veredicto, segunda
+    // linea la traza completa (embebidas juntas en el mismo QLabel).
     etiquetaVeredictoA1 = new QLabel("", this);
     etiquetaVeredictoA1->setFont(fuenteVeredicto);
     etiquetaVeredictoA1->setWordWrap(true);
@@ -46,63 +46,97 @@ PanelProbarCadena::PanelProbarCadena(QWidget* parent)
     etiquetaVeredictoPrincipal = new QLabel("", this);
     etiquetaVeredictoPrincipal->setFont(fuenteVeredicto);
     etiquetaVeredictoPrincipal->setWordWrap(true);
+    etiquetaVeredictoPrincipal->setVisible(false);
     layoutPrincipal->addWidget(etiquetaVeredictoPrincipal);
-
-    //mostrar solo lo que existe
-    etiquetaTraza = new QLabel("", this);
-    etiquetaTraza->setWordWrap(true);
-    layoutPrincipal->addWidget(etiquetaTraza);
 
     layoutPrincipal->addStretch();
     setLayout(layoutPrincipal);
 }
 
-void PanelProbarCadena::ActualizarAutomata(const Automata& automata)
+void PanelProbarCadena::ActualizarAutomata1(const Automata& automata)
 {
+    automata1 = automata;
+    hayAutomata1 = true;
+    ActualizarVisibilidad();
+}
 
-    if (modoTriple)
+void PanelProbarCadena::ActualizarAutomata2(const Automata& automata)
+{
+    automata2 = automata;
+    hayAutomata2 = true;
+    ActualizarVisibilidad();
+}
+
+void PanelProbarCadena::ConfigurarModoTriple(const Automata& automataUno, const Automata& automataDos, const Automata& automataUnionRecibida)
+{
+    automata1 = automataUno;
+    automata2 = automataDos;
+    automataUnion = automataUnionRecibida;
+    hayAutomata1 = true;
+    hayAutomata2 = true;
+    hayUnion = true;
+    ActualizarVisibilidad();
+}
+
+// Decide, segun cuantos automatas hay disponibles
+void PanelProbarCadena::ActualizarVisibilidad()
+{
+    bool algunoDisponible = hayAutomata1 || hayAutomata2 || hayUnion;
+    botonEvaluar->setEnabled(algunoDisponible);
+
+    if (hayUnion)
     {
-        return;
+        etiquetaVeredictoA1->setVisible(true);
+        etiquetaVeredictoA2->setVisible(true);
+        etiquetaVeredictoPrincipal->setVisible(true);
+        etiquetaEstadoAutomata->setText("Union lista. Escribe una cadena para ver el veredicto y la traza en Automata 1, Automata 2 y la Union.");
     }
-
-    automataSimple = automata;
-    hayAutomata = true;
-    botonEvaluar->setEnabled(true);
-    etiquetaEstadoAutomata->setText("Automata listo. Escribe una cadena y presiona Evaluar.");
-    etiquetaVeredictoA1->setVisible(false);
-    etiquetaVeredictoA2->setVisible(false);
-    etiquetaTraza->setVisible(true);
+    else if (hayAutomata1 && hayAutomata2)
+    {
+        etiquetaVeredictoA1->setVisible(true);
+        etiquetaVeredictoA2->setVisible(true);
+        etiquetaVeredictoPrincipal->setVisible(false);
+        etiquetaEstadoAutomata->setText("Automata 1 y Automata 2 listos (union aun no calculada). Escribe una cadena para ver el veredicto de cada uno.");
+    }
+    else if (hayAutomata1 || hayAutomata2)
+    {
+        etiquetaVeredictoA1->setVisible(false);
+        etiquetaVeredictoA2->setVisible(false);
+        etiquetaVeredictoPrincipal->setVisible(true);
+        etiquetaEstadoAutomata->setText(QString("Automata %1 listo. Escribe una cadena y presiona Evaluar.").arg(hayAutomata1 ? "1" : "2"));
+    }
+    else
+    {
+        etiquetaVeredictoA1->setVisible(false);
+        etiquetaVeredictoA2->setVisible(false);
+        etiquetaVeredictoPrincipal->setVisible(false);
+        etiquetaEstadoAutomata->setText("Aun no hay ningun automata valido. Crea uno en la pestaña 'Automata'.");
+    }
 }
 
-void PanelProbarCadena::ConfigurarModoTriple(const Automata& automata1, const Automata& automata2, const Automata& automataUnion)
+QString PanelProbarCadena::ConstruirTextoTraza(const LinkedList<QString>& traza, const QString& cadena) const
 {
-    modoTriple = true;
-    automata1Guardado = automata1;
-    automata2Guardado = automata2;
-    automataUnionGuardado = automataUnion;
-    hayAutomata = true;
-
-    botonEvaluar->setEnabled(true);
-    etiquetaEstadoAutomata->setText("Union lista. Escribe una cadena para ver el veredicto y la traza en Automata 1, Automata 2 y la Union.");
-    etiquetaVeredictoA1->setVisible(true);
-    etiquetaVeredictoA2->setVisible(true);
-    etiquetaTraza->setVisible(false);
-    etiquetaTraza->setText("");
-}
-
-QString PanelProbarCadena::ConstruirTextoTraza(const LinkedList<QString>& traza) const
-{
+ // ESTADO -(ALFABETO)-> ESTADO
     QString texto;
+    int indice = 0;
     Node<QString>* actual = traza.GetFirstNode();
+
     while (actual != nullptr)
     {
-        texto += actual->Value;
-        if (actual->Next != nullptr)
+        if (indice == 0)
         {
-            texto += "  ->  ";
+            texto += actual->Value;
         }
+        else
+        {
+            QString simbolo = (indice - 1 < cadena.length()) ? QString(cadena.at(indice - 1)) : QString("?");
+            texto += " -(\"" + simbolo + "\")-> " + actual->Value;
+        }
+
+        indice++;
         actual = actual->Next;
     }
+
     return texto;
 }
 
@@ -120,56 +154,43 @@ void PanelProbarCadena::EstablecerVeredicto(QLabel* etiqueta, bool aceptada)
     }
 }
 
+void PanelProbarCadena::MostrarResultadoEnEtiqueta(QLabel* etiqueta, const QString& prefijo, const Automata& automataAEvaluar, const QString& cadena)
+{
+    ResultadoEvaluacion resultado = EvaluadorCadena::Evaluar(automataAEvaluar, cadena);
+    etiqueta->setProperty("prefijo", prefijo);
+
+    if (!resultado.SimbolosValidos)
+    {
+        etiqueta->setText(prefijo + "simbolo invalido: '" + resultado.SimboloInvalido + "'");
+        etiqueta->setStyleSheet("color: orange;");
+        return;
+    }
+
+    EstablecerVeredicto(etiqueta, resultado.Aceptada);
+    etiqueta->setText(etiqueta->text() + "\n" + ConstruirTextoTraza(resultado.Traza, cadena));
+}
+
 void PanelProbarCadena::OnEvaluarClicked()
 {
-    if (!hayAutomata)
-    {
-        return;
-    }
-
     QString cadena = campoCadena->text();
 
-    if (!modoTriple)
+    if (hayUnion)
     {
-        ResultadoEvaluacion resultado = EvaluadorCadena::Evaluar(automataSimple, cadena);
-
-        if (!resultado.SimbolosValidos)
-        {
-            etiquetaVeredictoPrincipal->setText("Simbolo invalido: '" + resultado.SimboloInvalido + "' no pertenece al alfabeto.");
-            etiquetaVeredictoPrincipal->setStyleSheet("color: orange;");
-            etiquetaTraza->setText("");
-            return;
-        }
-
-        etiquetaVeredictoPrincipal->setProperty("prefijo", "Veredicto: ");
-        EstablecerVeredicto(etiquetaVeredictoPrincipal, resultado.Aceptada);
-        etiquetaTraza->setText("Traza: " + ConstruirTextoTraza(resultado.Traza));
-        return;
+        MostrarResultadoEnEtiqueta(etiquetaVeredictoA1, "AUTOMATA 1  ", automata1, cadena);
+        MostrarResultadoEnEtiqueta(etiquetaVeredictoA2, "AUTOMATA 2  ", automata2, cadena);
+        MostrarResultadoEnEtiqueta(etiquetaVeredictoPrincipal, "UNION (A1 U A2)  ", automataUnion, cadena);
     }
-
-
-    ResultadoEvaluacion r1 = EvaluadorCadena::Evaluar(automata1Guardado, cadena);
-    ResultadoEvaluacion r2 = EvaluadorCadena::Evaluar(automata2Guardado, cadena);
-    ResultadoEvaluacion rUnion = EvaluadorCadena::Evaluar(automataUnionGuardado, cadena);
-
-    if (!rUnion.SimbolosValidos)
+    else if (hayAutomata1 && hayAutomata2)
     {
-        etiquetaVeredictoPrincipal->setText("Simbolo invalido: '" + rUnion.SimboloInvalido + "' no pertenece al alfabeto.");
-        etiquetaVeredictoPrincipal->setStyleSheet("color: orange;");
-        etiquetaVeredictoA1->setText("");
-        etiquetaVeredictoA2->setText("");
-        return;
+        MostrarResultadoEnEtiqueta(etiquetaVeredictoA1, "AUTOMATA 1  ", automata1, cadena);
+        MostrarResultadoEnEtiqueta(etiquetaVeredictoA2, "AUTOMATA 2  ", automata2, cadena);
     }
-
-    etiquetaVeredictoA1->setProperty("prefijo", "AUTOMATA 1  ");
-    EstablecerVeredicto(etiquetaVeredictoA1, r1.Aceptada);
-    etiquetaVeredictoA1->setText(etiquetaVeredictoA1->text() + "\n" + ConstruirTextoTraza(r1.Traza));
-
-    etiquetaVeredictoA2->setProperty("prefijo", "AUTOMATA 2  ");
-    EstablecerVeredicto(etiquetaVeredictoA2, r2.Aceptada);
-    etiquetaVeredictoA2->setText(etiquetaVeredictoA2->text() + "\n" + ConstruirTextoTraza(r2.Traza));
-
-    etiquetaVeredictoPrincipal->setProperty("prefijo", "UNION (A1 U A2)  ");
-    EstablecerVeredicto(etiquetaVeredictoPrincipal, rUnion.Aceptada);
-    etiquetaVeredictoPrincipal->setText(etiquetaVeredictoPrincipal->text() + "\n" + ConstruirTextoTraza(rUnion.Traza));
+    else if (hayAutomata1)
+    {
+        MostrarResultadoEnEtiqueta(etiquetaVeredictoPrincipal, "AUTOMATA 1  ", automata1, cadena);
+    }
+    else if (hayAutomata2)
+    {
+        MostrarResultadoEnEtiqueta(etiquetaVeredictoPrincipal, "AUTOMATA 2  ", automata2, cadena);
+    }
 }
